@@ -1,3 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Opcional: helpers para typografía por defecto en body */
+html {
+  @apply bg-slate-50 dark:bg-slate-900;
+}
+body {
+  @apply text-slate-800 dark:text-slate-100;
+}
+
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;

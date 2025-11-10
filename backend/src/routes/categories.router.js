@@ -9,20 +9,22 @@ const { createCategoryDto, updateCategoryDto, getCategoryDto } = require('../dto
 const router = express.Router();
 const service = new CategoryService();
 
+// Listado protegido (cualquier rol)
 router.get('/',
-  passport.authenticate('jwt', {session: false}),
+  passport.authenticate('jwt', { session: false }),
   checkRoles('admin', 'seller', 'customer'),
   async (req, res, next) => {
-  try {
-    const categories = await service.find();
-    res.json(categories);
-  } catch (error) {
-    next(error);
+    try {
+      const categories = await service.find();
+      res.json(categories);
+    } catch (error) {
+      next(error);
+    }
   }
-});
+);
 
 router.get('/:id',
-  passport.authenticate('jwt', {session: false}),
+  passport.authenticate('jwt', { session: false }),
   checkRoles('admin', 'seller', 'customer'),
   validatorHandler(getCategoryDto, 'params'),
   async (req, res, next) => {
@@ -36,8 +38,9 @@ router.get('/:id',
   }
 );
 
+// Crear: admin
 router.post('/',
-  passport.authenticate('jwt', {session: false}),
+  passport.authenticate('jwt', { session: false }),
   checkRoles('admin'),
   validatorHandler(createCategoryDto, 'body'),
   async (req, res, next) => {
@@ -51,8 +54,9 @@ router.post('/',
   }
 );
 
+// Editar: admin, seller
 router.patch('/:id',
-  passport.authenticate('jwt', {session: false}),
+  passport.authenticate('jwt', { session: false }),
   checkRoles('admin', 'seller'),
   validatorHandler(getCategoryDto, 'params'),
   validatorHandler(updateCategoryDto, 'body'),
@@ -68,15 +72,16 @@ router.patch('/:id',
   }
 );
 
+// Eliminar: SOLO admin (cambio respecto a tu versión)
 router.delete('/:id',
-  passport.authenticate('jwt', {session: false}),
-  checkRoles('admin', 'seller'),
+  passport.authenticate('jwt', { session: false }),
+  checkRoles('admin'),
   validatorHandler(getCategoryDto, 'params'),
   async (req, res, next) => {
     try {
       const { id } = req.params;
       await service.delete(id);
-      res.status(201).json({id});
+      res.status(201).json({ id });
     } catch (error) {
       next(error);
     }

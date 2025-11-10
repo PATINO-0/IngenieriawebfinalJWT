@@ -1,23 +1,21 @@
 const express = require('express');
-
-const OrderService = require('../services/order.service');
+const passport = require('passport');
 const validatorHandler = require('../middlewares/validator.handler');
-const {
-  getOrderDto,
-  createOrderDto,
-  addItemDto,
-} = require('../dtos/order.dto');
+const { getOrderDto, addItemDto } = require('../dtos/order.dto');
+const OrderService = require('../services/order.service');
 
 const router = express.Router();
 const service = new OrderService();
 
-router.get(
-  '/:id',
+// Ver una orden por id (admin puede ver cualquiera; dueño puede ver la suya)
+router.get('/:id',
+  passport.authenticate('jwt', { session: false }),
   validatorHandler(getOrderDto, 'params'),
   async (req, res, next) => {
     try {
       const { id } = req.params;
-      const order = await service.findOne(id);
+      const payload = req.user;
+      const order = await service.findOneSecured(id, payload);
       res.json(order);
     } catch (error) {
       next(error);
@@ -25,13 +23,13 @@ router.get(
   }
 );
 
-router.post(
-  '/',
-  validatorHandler(createOrderDto, 'body'),
+// Crear orden SIEMPRE para el usuario autenticado
+router.post('/',
+  passport.authenticate('jwt', { session: false }),
   async (req, res, next) => {
     try {
-      const body = req.body;
-      const newOrder = await service.create(body);
+      const payload = req.user;
+      const newOrder = await service.createByUser(payload.sub);
       res.status(201).json(newOrder);
     } catch (error) {
       next(error);
@@ -39,13 +37,15 @@ router.post(
   }
 );
 
-router.post(
-  '/add-item',
+// Agregar item a MI orden
+router.post('/add-item',
+  passport.authenticate('jwt', { session: false }),
   validatorHandler(addItemDto, 'body'),
   async (req, res, next) => {
     try {
       const body = req.body;
-      const newItem = await service.addItem(body);
+      const payload = req.user;
+      const newItem = await service.addItemByUser(payload.sub, body);
       res.status(201).json(newItem);
     } catch (error) {
       next(error);

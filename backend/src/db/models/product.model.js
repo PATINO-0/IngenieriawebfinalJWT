@@ -1,6 +1,6 @@
 const { Model, DataTypes, Sequelize } = require('sequelize');
-
 const { CATEGORY_TABLE } = require('./category.model');
+const { USER_TABLE } = require('./user.model');
 
 const PRODUCT_TABLE = 'products';
 
@@ -43,14 +43,26 @@ const ProductSchema = {
     },
     onUpdate: 'CASCADE',
     onDelete: 'SET NULL'
+  },
+  // 🆕 Dueño del producto (para validar permisos de seller)
+  createdByUserId: {
+    field: 'created_by_user_id',
+    allowNull: true,
+    type: DataTypes.INTEGER,
+    references: {
+      model: USER_TABLE,
+      key: 'id'
+    },
+    onUpdate: 'CASCADE',
+    onDelete: 'SET NULL'
   }
-}
-
+};
 
 class Product extends Model {
-
   static associate(models) {
     this.belongsTo(models.Category, { as: 'category' });
+    // Relación con User para saber el dueño (opcional usar en includes)
+    this.belongsTo(models.User, { as: 'owner', foreignKey: 'createdByUserId' });
   }
 
   static config(sequelize) {
